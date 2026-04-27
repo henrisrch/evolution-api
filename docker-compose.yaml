@@ -12,6 +12,8 @@ services:
       - "8080:8080"
     env_file:
       - .env
+    environment:
+    TZ: America/Sao_Paulo
     volumes:
       - evolution_instances:/evolution/instances
     networks:
@@ -26,6 +28,8 @@ services:
       - evolution_redis:/data
     networks:
       - evolution-net
+    environment:
+    TZ: America/Sao_Paulo
 
   postgres:
     image: postgres:15
@@ -34,6 +38,7 @@ services:
     env_file:
       - .env
     environment:
+      TZ: America/Sao_Paulo
       POSTGRES_DB: ${POSTGRES_DATABASE}
       POSTGRES_USER: ${POSTGRES_USERNAME}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
