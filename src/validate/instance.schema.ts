@@ -46,7 +46,7 @@ export const instanceSchema: JSONSchema7 = {
     wavoipToken: { type: 'string' },
     // Proxy
     proxyHost: { type: 'string' },
-    proxyPort: { type: 'string' },
+    proxyPort: { type: ['string', 'number'] },
     proxyProtocol: { type: 'string' },
     proxyUsername: { type: 'string' },
     proxyPassword: { type: 'string' },

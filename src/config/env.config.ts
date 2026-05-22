@@ -368,6 +368,8 @@ export type Proxy = {
   PROTOCOL?: string;
   USERNAME?: string;
   PASSWORD?: string;
+  WEBSHARE_API_TOKEN?: string;
+  WEBSHARE_AUTO_ASSIGN?: boolean;
 };
 
 export type AudioConverter = {
@@ -887,6 +889,8 @@ export class ConfigService {
         PROTOCOL: process.env?.PROXY_PROTOCOL,
         USERNAME: process.env?.PROXY_USERNAME,
         PASSWORD: process.env?.PROXY_PASSWORD,
+        WEBSHARE_API_TOKEN: process.env?.PROXY_WEBSHARE_API_TOKEN,
+        WEBSHARE_AUTO_ASSIGN: process.env?.PROXY_WEBSHARE_AUTO_ASSIGN === 'true',
       },
       AUDIO_CONVERTER: {
         API_URL: process.env?.API_AUDIO_CONVERTER,

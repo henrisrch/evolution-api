@@ -10,6 +10,7 @@ import { GroupController } from './controllers/group.controller';
 import { InstanceController } from './controllers/instance.controller';
 import { LabelController } from './controllers/label.controller';
 import { ProxyController } from './controllers/proxy.controller';
+import { WebshareService } from './services/webshare.service';
 import { SendMessageController } from './controllers/sendMessage.controller';
 import { SettingsController } from './controllers/settings.controller';
 import { TemplateController } from './controllers/template.controller';
@@ -80,6 +81,7 @@ export const templateController = new TemplateController(templateService);
 
 const proxyService = new ProxyService(waMonitor);
 export const proxyController = new ProxyController(proxyService, waMonitor);
+const webshareService = new WebshareService(configService);
 
 const chatwootService = new ChatwootService(waMonitor, configService, prismaRepository, chatwootCache);
 export const chatwootController = new ChatwootController(chatwootService, configService);
@@ -95,6 +97,7 @@ export const instanceController = new InstanceController(
   chatwootService,
   settingsService,
   proxyController,
+  webshareService,
   cache,
   chatwootCache,
   baileysCache,

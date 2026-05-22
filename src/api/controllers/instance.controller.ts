@@ -15,6 +15,8 @@ import { isArray, isURL } from 'class-validator';
 import EventEmitter2 from 'eventemitter2';
 import { v4 } from 'uuid';
 
+import { WebshareService } from '@api/services/webshare.service';
+
 import { ProxyController } from './proxy.controller';
 
 export class InstanceController {
@@ -26,6 +28,7 @@ export class InstanceController {
     private readonly chatwootService: ChatwootService,
     private readonly settingsService: SettingsService,
     private readonly proxyService: ProxyController,
+    private readonly webshareService: WebshareService,
     private readonly cache: CacheService,
     private readonly chatwootCache: CacheService,
     private readonly baileysCache: CacheService,
@@ -101,10 +104,23 @@ export class InstanceController {
             : instance.connectionStatus?.state || 'unknown',
       };
 
+      // Auto-assign proxy from Webshare if no proxy was provided and auto-assign is enabled
+      if (!instanceData.proxyHost && this.webshareService.isEnabled) {
+        const webshareProxy = await this.webshareService.getNextProxy();
+        if (webshareProxy) {
+          instanceData.proxyHost = webshareProxy.host;
+          instanceData.proxyPort = webshareProxy.port;
+          instanceData.proxyProtocol = webshareProxy.protocol;
+          instanceData.proxyUsername = webshareProxy.username;
+          instanceData.proxyPassword = webshareProxy.password;
+        }
+      }
+
       if (instanceData.proxyHost && instanceData.proxyPort && instanceData.proxyProtocol) {
+        const proxyPort = String(instanceData.proxyPort);
         const testProxy = await this.proxyService.testProxy({
           host: instanceData.proxyHost,
-          port: instanceData.proxyPort,
+          port: proxyPort,
           protocol: instanceData.proxyProtocol,
           username: instanceData.proxyUsername,
           password: instanceData.proxyPassword,
@@ -115,7 +131,7 @@ export class InstanceController {
         await this.proxyService.createProxy(instanceDto, {
           enabled: true,
           host: instanceData.proxyHost,
-          port: instanceData.proxyPort,
+          port: proxyPort,
           protocol: instanceData.proxyProtocol,
           username: instanceData.proxyUsername,
           password: instanceData.proxyPassword,

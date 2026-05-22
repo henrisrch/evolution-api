@@ -28,6 +28,11 @@ export class ProxyController {
       data.password = '';
     }
 
+    // Coerce port to string (callers may send it as number)
+    if (data.port) {
+      data.port = String(data.port);
+    }
+
     if (data.host) {
       const testProxy = await this.testProxy(data);
       if (!testProxy) {

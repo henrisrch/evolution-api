@@ -26,7 +26,7 @@ export const proxySchema: JSONSchema7 = {
   properties: {
     enabled: { type: 'boolean', enum: [true, false] },
     host: { type: 'string' },
-    port: { type: 'string' },
+    port: { type: ['string', 'number'] },
     protocol: { type: 'string' },
     username: { type: 'string' },
     password: { type: 'string' },
