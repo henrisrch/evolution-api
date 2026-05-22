@@ -34,14 +34,20 @@ export class WebsocketController extends EventController implements EventControl
           const websocketConfig = configService.get<Websocket>('WEBSOCKET');
           const allowedHosts = websocketConfig.ALLOWED_HOSTS || '127.0.0.1,::1,::ffff:127.0.0.1';
           const allowAllHosts = allowedHosts.trim() === '*';
-          const isAllowedHost =
-            allowAllHosts ||
+
+          // Localhost IPs (e.g. nginx on same machine) bypass apiKey check.
+          // ALLOWED_HOSTS=* bypasses IP restriction but still requires apiKey —
+          // this is the correct setup for cloud proxies (Railway, Cloudflare, etc.).
+          const LOCALHOST_IPS = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
+          const isLocalhost = LOCALHOST_IPS.includes(remoteAddress);
+          const isExplicitlyAllowed =
+            !allowAllHosts &&
             allowedHosts
               .split(',')
               .map((h) => h.trim())
               .includes(remoteAddress);
 
-          if (params.has('EIO') && isAllowedHost) {
+          if (params.has('EIO') && (isLocalhost || isExplicitlyAllowed)) {
             return callback(null, true);
           }
 
